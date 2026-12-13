@@ -1,0 +1,58 @@
+name: iPhone-App bauen
+
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Werkzeuge
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+
+      - name: Projekt erzeugen
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: App bauen (ohne Signatur)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project PerfectApp.xcodeproj -target PerfectApp -configuration Release \
+            -sdk iphoneos ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee build.log | grep -E "error:|warning: .*(deprecated|isolated)|BUILD" || true
+          test -d build/Release-iphoneos/PerfectApp.app
+
+      - name: Entitlements eintragen und .ipa packen
+        working-directory: ios
+        run: |
+          APP=build/Release-iphoneos/PerfectApp.app
+          codesign -f -s - --entitlements Widget/PerfectWidget.entitlements "$APP/PlugIns/PerfectWidget.appex"
+          codesign -f -s - --entitlements App/PerfectApp.entitlements "$APP"
+          rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
+          zip -qry PerfectApp.ipa Payload
+          ls -la PerfectApp.ipa
+
+      - name: Fehlerprotokoll
+        if: failure()
+        working-directory: ios
+        run: grep -E "error:" -A3 build.log | head -150 || true
+
+      - name: Als Download veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete app -y --cleanup-tag || true
+          gh release create app ios/PerfectApp.ipa --title "The Perfect App (iPhone)" \
+            --notes "Mit Sideloadly aufs iPhone installieren. Gebaut aus ${GITHUB_SHA::7}."
