@@ -1,4 +1,22 @@
-# The Perfect App – iPhone-App mit Widget installieren
+# The Perfect App – iPhone-App installieren
+
+## Weg A: ohne Xcode (empfohlen, auch für ältere Macs und Windows)
+
+GitHub baut die App automatisch. Du brauchst nur das Programm **Sideloadly**, dein iPhone und ein Kabel.
+
+1. **App-Datei laden:** https://github.com/cas732/perfect-app-/releases/download/app/PerfectApp.ipa
+2. **Sideloadly installieren:** https://sideloadly.io → Download für macOS (oder Windows).
+3. **iPhone anschließen** und entsperren, „Diesem Computer vertrauen“ tippen.
+4. **Sideloadly öffnen:** `PerfectApp.ipa` ins Fenster ziehen, oben deine Apple-ID eintragen, **Start** klicken. Passwort und ggf. den Bestätigungscode von Apple eingeben.
+5. **Auf dem iPhone freischalten:**
+   - Einstellungen → Datenschutz & Sicherheit → **Entwicklermodus** an (iPhone startet neu).
+   - Einstellungen → Allgemein → **VPN & Geräteverwaltung** → deine Apple-ID → **Vertrauen**.
+6. App öffnen. Widget: Home-Bildschirm lange drücken → Bearbeiten → Widget hinzufügen → „Perfect App“.
+
+Alle 7 Tage läuft die Signatur ab: dann Schritt 4 wiederholen, deine Daten bleiben erhalten.
+(In Sideloadly kannst du „Automatic refresh“ einschalten, dann passiert das im selben WLAN von allein.)
+
+## Weg B: mit Xcode (braucht einen aktuellen Mac)
 
 Du brauchst: einen Mac mit **Xcode** (kostenlos im Mac App Store), dein iPhone und ein USB-Kabel.
 
